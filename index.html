@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>CIMADMUBE - Sistema</title>
+    <style>
+        body { font-family: sans-serif; background-color: #004a99; color: white; margin: 0; padding: 20px; text-align: center; }
+        .container { max-width: 400px; margin: auto; }
+        .photo-box { width: 140px; height: 140px; border-radius: 50%; border: 4px solid white; margin: 0 auto 15px; overflow: hidden; background: #ddd; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+        .section { display: none; background: white; color: #333; padding: 20px; border-radius: 10px; margin-top: 10px; text-align: left; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        button { padding: 12px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; background: white; color: #004a99; width: 100%; }
+        input, textarea { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ccc; box-sizing: border-box; }
+        .btn-admin { grid-column: span 2; background: #002244; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="home">
+    <div class="photo-box"><img id="imgPerfil" src="https://via.placeholder.com/140" alt="Foto"></div>
+    <h2 id="txtNome">Francisco Edson</h2>
+    <p id="txtCargo" style="margin-top: -10px; font-weight: bold; color: #ffeb3b;">Pastor</p>
+    <div style="font-size: 0.9em; margin-bottom: 15px;">
+        CIMADMUBE: <span id="txtCimadmube">0021</span> | CGADB: <span id="txtCgadb">104.975</span>
+    </div>
+
+    <div class="grid">
+        <button onclick="openTab('financeiro')">Financeiro</button>
+        <button onclick="openTab('noticias')">Notícias</button>
+        <button onclick="openTab('mensagens')">Mensagens</button>
+        <button onclick="openTab('biblia')">Bíblia</button>
+        <button onclick="openTab('contato')">Fale Conosco</button>
+        <button onclick="openTab('dados')">Atualizar Dados</button>
+        <button onclick="location.reload()">Sair</button>
+        <button class="btn-admin" onclick="checkAdmin()">Configurações (Admin)</button>
+    </div>
+</div>
+
+<!-- ABAS -->
+<div id="financeiro" class="section">
+    <h3>Financeiro</h3>
+    <p>PIX (CNPJ): 23.491.790/0001-50 | Banco Cora</p>
+    <button onclick="closeTab('financeiro')">Voltar</button>
+</div>
+
+<div id="noticias" class="section">
+    <h3>Notícias</h3>
+    <textarea id="editNoticia" rows="3"></textarea>
+    <button onclick="saveCampo('noticia', 'editNoticia')">Salvar</button>
+    <p id="txtNoticia"></p>
+    <button onclick="closeTab('noticias')">Voltar</button>
+</div>
+
+<div id="mensagens" class="section">
+    <h3>Mensagens Bíblicas</h3>
+    <textarea id="editMsg" rows="3"></textarea>
+    <button onclick="saveCampo('msg', 'editMsg')">Salvar</button>
+    <p id="txtMsg"></p>
+    <button onclick="closeTab('mensagens')">Voltar</button>
+</div>
+
+<div id="biblia" class="section">
+    <h3>Bíblia Online</h3>
+    <a href="https://www.bibliaonline.com.br/" target="_blank"><button>Acessar Bíblia Completa</button></a>
+    <br><br><button onclick="closeTab('biblia')">Voltar</button>
+</div>
+
+<div id="contato" class="section">
+    <h3>Fale Conosco</h3>
+    <p>Presidente: Pr. João Alves da Silva Filho</p>
+    <a href="https://wa.me/5591981114563"><button style="background:#25d366; color:white;">WhatsApp: (91) 98111-4563</button></a>
+    <br><br><button onclick="closeTab('contato')">Voltar</button>
+</div>
+
+<div id="dados" class="section">
+    <h3>Atualizar Dados</h3>
+    <label>Foto:</label><input type="file" onchange="uploadFoto(event)">
+    <input type="text" id="inNome" placeholder="Nome">
+    <input type="text" id="inCargo" placeholder="Cargo">
+    <input type="text" id="inCimadmube" placeholder="RG CIMADMUBE">
+    <input type="text" id="inCgadb" placeholder="RG CGADB">
+    <button onclick="saveDados()">Salvar</button>
+    <button onclick="closeTab('dados')">Voltar</button>
+</div>
+
+<div id="admin" class="section">
+    <h3>Configurações (Admin)</h3>
+    <p>Acesso liberado para alterações.</p>
+    <button onclick="closeTab('admin')">Fechar</button>
+</div>
+
+<script>
+    function openTab(id) { document.getElementById('home').style.display = 'none'; document.getElementById(id).style.display = 'block'; }
+    function closeTab(id) { document.getElementById(id).style.display = 'none'; document.getElementById('home').style.display = 'block'; }
+    
+    function checkAdmin() {
+        let p = prompt("Senha:");
+        if (p === "admin123") openTab('admin'); else alert("Senha incorreta!");
+    }
+
+    function saveCampo(key, inputId) {
+        localStorage.setItem(key, document.getElementById(inputId).value);
+        document.getElementById('txt' + key.charAt(0).toUpperCase() + key.slice(1)).innerText = localStorage.getItem(key);
+        alert("Salvo!");
+    }
+
+    function saveDados() {
+        localStorage.nome = document.getElementById('inNome').value;
+        localStorage.cargo = document.getElementById('inCargo').value;
+        localStorage.cimadmube = document.getElementById('inCimadmube').value;
+        localStorage.cgadb = document.getElementById('inCgadb').value;
+        location.reload();
+    }
+
+    function uploadFoto(e) {
+        const reader = new FileReader();
+        reader.onload = (ev) => { localStorage.foto = ev.target.result; document.getElementById('imgPerfil').src = ev.target.result; }
+        reader.readAsDataURL(e.target.files[0]);
+    }
+
+    window.onload = () => {
+        if(localStorage.nome) document.getElementById('txtNome').innerText = localStorage.nome;
+        if(localStorage.cargo) document.getElementById('txtCargo').innerText = localStorage.cargo;
+        if(localStorage.cimadmube) document.getElementById('txtCimadmube').innerText = localStorage.cimadmube;
+        if(localStorage.cgadb) document.getElementById('txtCgadb').innerText = localStorage.cgadb;
+        if(localStorage.foto) document.getElementById('imgPerfil').src = localStorage.foto;
+        if(localStorage.noticia) document.getElementById('txtNoticia').innerText = localStorage.noticia;
+        if(localStorage.msg) document.getElementById('txtMsg').innerText = localStorage.msg;
+    }
+</script>
+</body>
+</html>
